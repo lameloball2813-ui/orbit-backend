@@ -1,7 +1,7 @@
-FROM node:18-alpine
+FROM node:24-alpine
 
 ENV NODE_ENV=production
-ARG NPM_BUILD="npm install --omit=dev"
+ARG NPM_BUILD="npm ci --omit=dev --ignore-scripts"
 EXPOSE 8080/tcp
 
 LABEL maintainer="Mercury Workshop"

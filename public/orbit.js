@@ -13,27 +13,23 @@ async function openWebsite() {
     const site = new URLSearchParams(location.search).get("site") || "YouTube";
     if (!Object.hasOwn(sites, site)) throw new Error("Unknown website.");
 
-    const { ScramjetController } = $scramjetLoadController();
-    const controller = new ScramjetController({
-      files: {
-        wasm: "/scram/scramjet.wasm.wasm",
-        all: "/scram/scramjet.all.js",
-        sync: "/scram/scramjet.sync.js",
-      },
-    });
-    await controller.init();
-    await registerSW();
-    await navigator.serviceWorker.ready;
-    const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
-    const websocket = new URL("/wisp/", location.href);
-    websocket.protocol = location.protocol === "https:" ? "wss:" : "ws:";
-    await connection.setTransport("/libcurl/index.mjs", [{ websocket: websocket.href }]);
+    const controller = await initBootstrap();
     const frame = controller.createFrame();
-    frame.frame.title = site;
-    frame.frame.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
-    document.body.append(frame.frame);
+    // Work around Chromium's view-transition crash on YouTube watch pages.
+    // https://github.com/MercuryWorkshop/scramjet/issues/222
+    const skipViewTransitions = new $scramjet.Plugin("skip-view-transitions");
+    skipViewTransitions.tap(frame.hooks.init.post, (context) => {
+      context.client.Proxy("Document.prototype.startViewTransition", {
+        apply(ctx) {
+          ctx.call().skipTransition();
+        },
+      });
+    });
+    frame.element.title = site;
+    frame.element.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+    document.body.append(frame.element);
     status.remove();
-    frame.go(sites[site]);
+    await frame.go(sites[site]);
   } catch (error) {
     status.textContent = "Couldn’t open the website. " + error.message;
   }

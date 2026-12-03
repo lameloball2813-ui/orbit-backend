@@ -22,6 +22,7 @@
     "@fastify/static": "^10.1.2",
     "@mercuryworkshop/bare-mux": "^2.1.9",
     "@mercuryworkshop/libcurl-transport": "^1.5.2",
+    "@mercuryworkshop/proxy-bootstrap": "^0.0.5",
     "@mercuryworkshop/scramjet": "1.1.0",
     "@mercuryworkshop/wisp-js": "^0.4.1",
     "fastify": "^5.7.4",
@@ -34,6 +35,7 @@
   "packageManager": "pnpm@10.18.3",
   "overrides": {
     "glob": "^14.0.6",
-    "minimatch": "^11.0.10"
+    "minimatch": "^11.0.10",
+    "tar": "^8.0.2"
   }
 }

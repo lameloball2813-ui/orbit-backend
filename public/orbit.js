@@ -13,7 +13,18 @@ async function openWebsite() {
     const site = new URLSearchParams(location.search).get("site") || "YouTube";
     if (!Object.hasOwn(sites, site)) throw new Error("Unknown website.");
 
+    const registration = await navigator.serviceWorker.register("/orbit-sw-v2.js", { updateViaCache: "none" });
+    const installingWorker = registration.installing || registration.waiting;
+    if (installingWorker && installingWorker.state !== "activated") {
+      await new Promise((resolve, reject) => {
+        installingWorker.addEventListener("statechange", () => {
+          if (installingWorker.state === "activated") resolve();
+          if (installingWorker.state === "redundant") reject(new Error("Website engine update failed. Reload to retry."));
+        });
+      });
+    }
     const controller = await initBootstrap();
+    await controller.wait();
     const frame = controller.createFrame();
     // Work around Chromium's view-transition crash on YouTube watch pages.
     // https://github.com/MercuryWorkshop/scramjet/issues/222

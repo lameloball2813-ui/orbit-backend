@@ -11,7 +11,7 @@ import { libcurlPath } from "@mercuryworkshop/libcurl-transport";
 import { baremuxPath } from "@mercuryworkshop/bare-mux/node";
 
 const publicPath = fileURLToPath(new URL("../public/", import.meta.url));
-const { routeRequest: routeProxyRequest } = await bootstrap();
+const { routeRequest: routeProxyRequest } = await bootstrap({ swPath: "/orbit-sw-v2.js" });
 
 // Wisp Configuration: Refer to the documentation at https://www.npmjs.com/package/@mercuryworkshop/wisp-js
 
